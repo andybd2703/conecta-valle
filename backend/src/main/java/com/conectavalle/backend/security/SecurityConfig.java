@@ -20,25 +20,27 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http
-    ) throws Exception {
+            HttpSecurity http) throws Exception {
 
         return http
                 .cors(Customizer.withDefaults())
-
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/api/v1/auth/register"))
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(
-                                DispatcherType.ERROR
-                        ).permitAll()
+                                DispatcherType.ERROR)
+                        .permitAll()
 
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/categories",
-                                "/actuator/health"
-                        ).permitAll()
-
-                        .anyRequest().denyAll()
-                )
+                                "/actuator/health")
+                        .permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/auth/register")
+                        .permitAll()
+                        .anyRequest().denyAll())
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .build();
@@ -50,28 +52,23 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:4200")
-        );
+                List.of("http://localhost:4200"));
 
         configuration.setAllowedMethods(
-                List.of("GET")
-        );
+                List.of("GET", "POST"));
 
         configuration.setAllowedHeaders(
-                List.of("Content-Type", "Accept")
-        );
+                List.of("Content-Type", "Accept"));
 
         configuration.setAllowCredentials(false);
 
         configuration.setMaxAge(3600L);
 
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration(
                 "/api/**",
-                configuration
-        );
+                configuration);
 
         return source;
     }
