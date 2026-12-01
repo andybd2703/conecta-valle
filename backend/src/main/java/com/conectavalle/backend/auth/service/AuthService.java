@@ -8,6 +8,7 @@ import com.conectavalle.backend.role.repository.RoleRepository;
 
 import com.conectavalle.backend.user.dto.UserResponse;
 import com.conectavalle.backend.user.entity.User;
+import com.conectavalle.backend.user.mapper.UserMapper;
 import com.conectavalle.backend.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +30,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
@@ -42,8 +43,7 @@ public class AuthService {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "No fue posible registrar el correo"
-            );
+                    "No fue posible registrar el correo");
         }
 
         if (request.password()
@@ -51,15 +51,13 @@ public class AuthService {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "La contraseña supera el límite permitido"
-            );
+                    "La contraseña supera el límite permitido");
         }
 
         Role userRole = roleRepository
                 .findByName(RoleName.USER)
                 .orElseThrow(() -> new IllegalStateException(
-                        "El rol USER no está configurado"
-                ));
+                        "El rol USER no está configurado"));
 
         User user = new User();
 
@@ -68,15 +66,14 @@ public class AuthService {
         user.setEmail(email);
 
         user.setPasswordHash(
-                passwordEncoder.encode(request.password())
-        );
+                passwordEncoder.encode(request.password()));
 
         user.getRoles().add(userRole);
 
         try {
             User savedUser = userRepository.saveAndFlush(user);
 
-            return toResponse(savedUser);
+            return userMapper.toResponse(savedUser);
 
         } catch (DataIntegrityViolationException exception) {
 
@@ -84,15 +81,13 @@ public class AuthService {
 
             while (cause != null) {
 
-                if (cause instanceof
-                        org.hibernate.exception.ConstraintViolationException violation
+                if (cause instanceof org.hibernate.exception.ConstraintViolationException violation
                         && "users_email_key".equals(
                                 violation.getConstraintName())) {
 
                     throw new ResponseStatusException(
                             HttpStatus.CONFLICT,
-                            "No fue posible registrar el correo"
-                    );
+                            "No fue posible registrar el correo");
                 }
 
                 cause = cause.getCause();
@@ -100,22 +95,5 @@ public class AuthService {
 
             throw exception;
         }
-    }
-
-    private UserResponse toResponse(User user) {
-
-        return new UserResponse(
-                user.getId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getEmail(),
-                user.isActive(),
-                user.isEmailVerified(),
-                user.getRoles()
-                        .stream()
-                        .map(role -> role.getName().name())
-                        .collect(Collectors.toUnmodifiableSet()),
-                user.getCreatedAt()
-        );
     }
 }

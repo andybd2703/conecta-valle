@@ -42,3 +42,10 @@ management:
   endpoint:
     health:
       show-details: never
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: conecta-valle
+      audience: conecta-valle-api
+      access-token-ttl: 900
