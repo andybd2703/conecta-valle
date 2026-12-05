@@ -30,9 +30,7 @@ public class SecurityConfig {
 
                 .cors(Customizer.withDefaults())
 
-                .csrf(csrf -> csrf.ignoringRequestMatchers(
-                        "/api/v1/auth/register",
-                        "/api/v1/auth/login"))
+                .csrf(csrf -> csrf.spa())
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(
@@ -47,13 +45,15 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/categories",
-                                "/actuator/health")
+                                "/actuator/health",
+                                "/api/v1/auth/csrf")
                         .permitAll()
 
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",
-                                "/api/v1/auth/login")
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/refresh")
                         .permitAll()
 
                         .requestMatchers(
@@ -106,9 +106,10 @@ public class SecurityConfig {
                 List.of(
                         "Authorization",
                         "Content-Type",
-                        "Accept"));
+                        "Accept",
+                        "X-XSRF-TOKEN"));
 
-        configuration.setAllowCredentials(false);
+        configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

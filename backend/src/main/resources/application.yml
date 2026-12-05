@@ -49,3 +49,6 @@ app:
       issuer: conecta-valle
       audience: conecta-valle-api
       access-token-ttl: 900
+    refresh:
+      session-ttl: 604800
+      cookie-secure: ${AUTH_COOKIE_SECURE:true}

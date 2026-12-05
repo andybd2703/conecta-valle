@@ -25,8 +25,9 @@ public class LoginService {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final SessionService sessionService;
 
-    public AuthResponse login(LoginRequest request) {
+    public LoginResult login(LoginRequest request) {
 
         if (request.password()
                 .getBytes(StandardCharsets.UTF_8).length > 72) {
@@ -40,30 +41,14 @@ public class LoginService {
                 .strip()
                 .toLowerCase(Locale.ROOT);
 
+        Authentication authentication;
+
         try {
 
-            Authentication authentication = authenticationManager.authenticate(
+            authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             email,
                             request.password()));
-
-            String accessToken = jwtService.generateToken(authentication);
-
-            List<String> roles = authentication.getAuthorities()
-                    .stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .filter(authority -> authority.startsWith("ROLE_"))
-                    .map(authority -> authority.substring(5))
-                    .distinct()
-                    .sorted()
-                    .toList();
-
-            return new AuthResponse(
-                    accessToken,
-                    "Bearer",
-                    jwtService.getAccessTokenTtl(),
-                    authentication.getName(),
-                    roles);
 
         } catch (AuthenticationException exception) {
 
@@ -71,5 +56,29 @@ public class LoginService {
                     HttpStatus.UNAUTHORIZED,
                     "Credenciales inválidas");
         }
+
+        List<String> roles = authentication
+                .getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> authority.substring(5))
+                .distinct()
+                .sorted()
+                .toList();
+
+        String accessToken = jwtService.generateToken(authentication);
+
+        SessionGrant session = sessionService.createSession(
+                authentication.getName());
+
+        AuthResponse response = new AuthResponse(
+                accessToken,
+                "Bearer",
+                jwtService.getAccessTokenTtl(),
+                authentication.getName(),
+                roles);
+
+        return new LoginResult(response, session);
     }
 }
