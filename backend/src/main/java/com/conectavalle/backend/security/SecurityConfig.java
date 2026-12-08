@@ -1,36 +1,41 @@
 package com.conectavalle.backend.security;
 
-import jakarta.servlet.DispatcherType;
+import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import org.springframework.web.cors.*;
+import com.conectavalle.backend.security.handler.SecurityErrorHandler;
 
-import java.util.List;
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+            HttpSecurity http, SecurityErrorHandler securityErrorHandler) throws Exception {
 
         return http
 
                 .cors(Customizer.withDefaults())
 
                 .csrf(csrf -> csrf.spa())
+
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(securityErrorHandler)
+                        .accessDeniedHandler(securityErrorHandler))
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(
@@ -67,9 +72,16 @@ public class SecurityConfig {
                                 "/api/v1/users/me")
                         .hasAnyRole("USER", "ADMIN")
 
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/admin/access")
+                        .hasRole("ADMIN")
+
                         .anyRequest().denyAll())
 
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        .authenticationEntryPoint(securityErrorHandler)
+                        .accessDeniedHandler(securityErrorHandler)
                         .jwt(jwt -> jwt
                                 .jwtAuthenticationConverter(
                                         jwtAuthenticationConverter())))

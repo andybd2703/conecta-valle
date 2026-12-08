@@ -1,28 +1,34 @@
 package com.conectavalle.backend.auth.controller;
 
-import com.conectavalle.backend.auth.dto.AuthResponse;
-import com.conectavalle.backend.auth.dto.LoginRequest;
-import com.conectavalle.backend.auth.dto.RegisterRequest;
-
-import com.conectavalle.backend.auth.service.AuthService;
-import com.conectavalle.backend.auth.service.LoginService;
-import com.conectavalle.backend.auth.service.LoginResult;
-import com.conectavalle.backend.auth.service.RefreshService;
-import com.conectavalle.backend.auth.service.LogoutService;
-
-import com.conectavalle.backend.security.cookie.AuthCookieService;
-import com.conectavalle.backend.user.dto.UserResponse;
-
-import jakarta.validation.Valid;
-
-import lombok.RequiredArgsConstructor;
+import java.time.Instant;
+import java.util.Map;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.conectavalle.backend.auth.dto.AuthResponse;
+import com.conectavalle.backend.auth.dto.LoginRequest;
+import com.conectavalle.backend.auth.dto.RegisterRequest;
+import com.conectavalle.backend.auth.service.AuthService;
+import com.conectavalle.backend.auth.service.LoginResult;
+import com.conectavalle.backend.auth.service.LoginService;
+import com.conectavalle.backend.auth.service.LogoutService;
+import com.conectavalle.backend.auth.service.RefreshService;
+import com.conectavalle.backend.common.exception.ApiError;
+import com.conectavalle.backend.security.cookie.AuthCookieService;
+import com.conectavalle.backend.user.dto.UserResponse;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -62,12 +68,19 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refresh(
+    public ResponseEntity<?> refresh(
             @CookieValue(name = AuthCookieService.REFRESH_COOKIE_NAME, required = false) String refreshToken) {
 
         var result = refreshService.refresh(refreshToken);
 
         if (result.isEmpty()) {
+
+            ApiError error = new ApiError(
+                    Instant.now(),
+                    401,
+                    "Sesión inválida o expirada",
+                    "/api/v1/auth/refresh",
+                    Map.of());
 
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
@@ -76,7 +89,7 @@ public class AuthController {
                             authCookieService
                                     .clearRefreshCookie()
                                     .toString())
-                    .build();
+                    .body(error);
         }
 
         LoginResult refreshed = result.get();
