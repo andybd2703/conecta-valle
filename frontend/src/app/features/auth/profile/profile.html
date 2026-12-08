@@ -1,0 +1,68 @@
+<main class="login">
+  <section class="login__card">
+    <span class="login__brand">Conecta Valle</span>
+    <h1>Mi perfil</h1>
+
+    @if (loading()) {
+    <p>Cargando información...</p>
+    }
+
+    @if (error()) {
+    <div class="login__error" role="alert">
+      {{ error() }}
+    </div>
+    }
+
+    @if (!loading()) {
+    @if (user(); as account) {
+
+    <div class="profile__avatar">
+      {{ account.firstName.charAt(0) }}
+      {{ account.lastName.charAt(0) }}
+    </div>
+
+    <h2>
+      {{ account.firstName }} {{ account.lastName }}
+    </h2>
+
+    <p>{{ account.email }}</p>
+
+    <div class="profile__details">
+      <p>
+        <strong>Estado:</strong>
+        {{ account.active ? 'Activo' : 'Inactivo' }}
+      </p>
+
+      <p>
+        <strong>Correo:</strong>
+        {{ account.emailVerified ? 'Verificado' : 'Sin verificar' }}
+      </p>
+
+      <p>
+        <strong>Roles:</strong>
+        {{ account.roles.join(', ') }}
+      </p>
+
+      <p>
+        <strong>Miembro desde:</strong>
+        {{ account.createdAt | date:'dd/MM/yyyy' }}
+      </p>
+    </div>
+
+    <div class="profile__actions">
+      <button type="button" [disabled]="busy()" (click)="logout()">
+        Cerrar sesión
+      </button>
+
+      <button class="profile__danger" type="button" [disabled]="busy()" (click)="logout(true)">
+        Cerrar todas las sesiones
+      </button>
+    </div>
+
+    } @else {
+    <p>No tienes un perfil cargado.</p>
+    <a routerLink="/login">Volver al inicio de sesión</a>
+    }
+    }
+  </section>
+</main>

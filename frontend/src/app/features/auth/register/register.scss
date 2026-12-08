@@ -1,0 +1,17 @@
+@use '../login/login';
+
+.login {
+  &__card {
+    max-width: 480px;
+  }
+}
+
+.auth-link {
+  margin-top: 24px;
+  text-align: center;
+
+  a {
+    color: #15803d;
+    font-weight: 600;
+  }
+}
