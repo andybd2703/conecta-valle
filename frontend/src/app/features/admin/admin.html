@@ -1,0 +1,29 @@
+<main class="admin">
+  <h1>Panel administrativo</h1>
+
+  @switch (status()) {
+  @case ('loading') {
+  <p>Verificando permisos...</p>
+  }
+
+  @case ('authorized') {
+  <p class="admin__success">
+    Acceso administrativo autorizado.
+  </p>
+
+  <section class="admin__modules">
+    <article>Gestión de usuarios</article>
+    <article>Gestión de categorías</article>
+    <article>Moderación de publicaciones</article>
+  </section>
+  }
+
+  @case ('denied') {
+  <p role="alert">
+    No fue posible autorizar el acceso.
+  </p>
+  }
+  }
+
+  <a routerLink="/">Volver al inicio</a>
+</main>

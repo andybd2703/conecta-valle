@@ -4,8 +4,11 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
 import {
+  defer,
   catchError,
+  firstValueFrom,
   finalize,
+  from,
   map,
   Observable,
   of,
@@ -54,6 +57,25 @@ export class AuthService {
 
   private initializeCsrf(): Observable<void> {
     return this.http.get<void>(`${this.api}/auth/csrf`, { transferCache: false });
+  }
+
+  private executeRefresh(): Observable<AuthResponse> {
+    const request = () =>
+      this.initializeCsrf().pipe(
+        switchMap(() => this.http.post<AuthResponse>(`${this.api}/auth/refresh`, null)),
+      );
+
+    return defer(() => {
+      if (typeof navigator !== 'undefined' && navigator.locks) {
+        return from(
+          navigator.locks.request('conecta-valle-auth-refresh', { mode: 'exclusive' }, () =>
+            firstValueFrom(request()),
+          ),
+        );
+      }
+
+      return request();
+    });
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {
@@ -114,9 +136,9 @@ export class AuthService {
       return this.refreshInFlight$;
     }
 
-    this.refreshInFlight$ = this.initializeCsrf().pipe(
-      switchMap(() => this.http.post<AuthResponse>(`${this.api}/auth/refresh`, null)),
+    this.refreshInFlight$ = this.executeRefresh().pipe(
       tap((response) => this.setSession(response)),
+
       map((response) => response.accessToken),
 
       catchError((error: HttpErrorResponse) => {
