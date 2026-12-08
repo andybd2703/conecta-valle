@@ -8,6 +8,7 @@ import com.conectavalle.backend.auth.service.AuthService;
 import com.conectavalle.backend.auth.service.LoginService;
 import com.conectavalle.backend.auth.service.LoginResult;
 import com.conectavalle.backend.auth.service.RefreshService;
+import com.conectavalle.backend.auth.service.LogoutService;
 
 import com.conectavalle.backend.security.cookie.AuthCookieService;
 import com.conectavalle.backend.user.dto.UserResponse;
@@ -15,15 +16,14 @@ import com.conectavalle.backend.user.dto.UserResponse;
 import jakarta.validation.Valid;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
-@Slf4j
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -32,6 +32,7 @@ public class AuthController {
     private final AuthService authService;
     private final LoginService loginService;
     private final RefreshService refreshService;
+    private final LogoutService logoutService;
     private final AuthCookieService authCookieService;
 
     @PostMapping("/register")
@@ -64,11 +65,6 @@ public class AuthController {
     public ResponseEntity<AuthResponse> refresh(
             @CookieValue(name = AuthCookieService.REFRESH_COOKIE_NAME, required = false) String refreshToken) {
 
-        log.info(
-                "[REFRESH CONTROLLER] Token presente: {}, longitud: {}",
-                refreshToken != null,
-                refreshToken != null ? refreshToken.length() : 0);
-
         var result = refreshService.refresh(refreshToken);
 
         if (result.isEmpty()) {
@@ -85,15 +81,47 @@ public class AuthController {
 
         LoginResult refreshed = result.get();
 
-        var cookie = authCookieService
-                .createRefreshCookie(refreshed.session());
-
         return ResponseEntity
                 .ok()
                 .header(
                         HttpHeaders.SET_COOKIE,
-                        cookie.toString())
+                        authCookieService
+                                .createRefreshCookie(refreshed.session())
+                                .toString())
                 .body(refreshed.response());
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @CookieValue(name = AuthCookieService.REFRESH_COOKIE_NAME, required = false) String refreshToken) {
+
+        logoutService.logoutCurrent(refreshToken);
+
+        return ResponseEntity
+                .noContent()
+                .header(
+                        HttpHeaders.SET_COOKIE,
+                        authCookieService
+                                .clearRefreshCookie()
+                                .toString())
+                .build();
+    }
+
+    @PostMapping("/logout-all")
+    public ResponseEntity<Void> logoutAll(
+            Authentication authentication) {
+
+        logoutService.logoutAll(
+                authentication.getName());
+
+        return ResponseEntity
+                .noContent()
+                .header(
+                        HttpHeaders.SET_COOKIE,
+                        authCookieService
+                                .clearRefreshCookie()
+                                .toString())
+                .build();
     }
 
     @GetMapping("/csrf")
