@@ -32,7 +32,6 @@ public class SessionService {
 
         User user = userRepository
                 .findByEmail(email)
-                .filter(User::isActive)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "Credenciales inválidas"));
