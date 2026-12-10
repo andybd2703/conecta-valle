@@ -81,6 +81,44 @@ public class SecurityConfig {
                                 "/api/v1/admin/access")
                         .hasRole("ADMIN")
 
+                        // Private publication endpoints
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/publications/mine",
+                                "/api/v1/publications/mine/*")
+                        .hasAnyRole("USER", "ADMIN")
+
+                        // Public publication endpoints
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/publications",
+                                "/api/v1/publications/*")
+                        .permitAll()
+
+                        // Create publications
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/publications")
+                        .hasAnyRole("USER", "ADMIN")
+
+                        // Update publications
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/v1/publications/*")
+                        .hasAnyRole("USER", "ADMIN")
+
+                        // Change publication status
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/publications/*/status")
+                        .hasAnyRole("USER", "ADMIN")
+
+                        // Archive publications
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/v1/publications/*")
+                        .hasAnyRole("USER", "ADMIN")
+
                         .anyRequest().denyAll())
 
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -122,7 +160,13 @@ public class SecurityConfig {
                 List.of("http://localhost:4200"));
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST"));
+                List.of(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                        "OPTIONS"));
 
         configuration.setAllowedHeaders(
                 List.of(
