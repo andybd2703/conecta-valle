@@ -23,6 +23,8 @@ public class UserMapper {
                         .stream()
                         .map(role -> role.getName().name())
                         .collect(Collectors.toUnmodifiableSet()),
+                user.getPhone(),
+                user.getWhatsapp(),
                 user.getCreatedAt());
     }
 }

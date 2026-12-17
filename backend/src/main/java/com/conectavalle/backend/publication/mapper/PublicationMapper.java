@@ -22,6 +22,8 @@ public class PublicationMapper {
                 publication.getMunicipality().getName(),
                 publication.getOwner().getId(),
                 publication.getOwner().getFirstName(),
+                publication.getOwner().getPhone(),
+                publication.getOwner().getWhatsapp(),
                 publication.getPublishedAt(),
                 publication.getCreatedAt(),
                 publication.getUpdatedAt(),

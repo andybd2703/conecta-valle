@@ -119,6 +119,32 @@ public class SecurityConfig {
                                 "/api/v1/publications/*")
                         .hasAnyRole("USER", "ADMIN")
 
+                        // Private publication images
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/publications/mine/*/images",
+                                "/api/v1/publications/mine/*/images/*")
+                        .hasAnyRole("USER", "ADMIN")
+
+                        // Public publication images
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/publications/*/images",
+                                "/api/v1/publications/*/images/*")
+                        .permitAll()
+
+                        // Upload publication images
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/publications/*/images")
+                        .hasAnyRole("USER", "ADMIN")
+
+                        // Delete publication images
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/v1/publications/*/images/*")
+                        .hasAnyRole("USER", "ADMIN")
+
                         .anyRequest().denyAll())
 
                 .oauth2ResourceServer(oauth2 -> oauth2

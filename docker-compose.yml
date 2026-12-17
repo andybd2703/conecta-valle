@@ -19,6 +19,21 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  minio:
+    build:
+      context: ./infrastructure/minio
+      dockerfile: Dockerfile
+    image: conecta-valle/minio:2025-10-15
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Required}
+    ports:
+      - "127.0.0.1:9100:9000"
+      - "127.0.0.1:9101:9001"
+    volumes:
+      - minio_data:/data
 
 volumes:
   postgres_data:
+  minio_data:

@@ -12,6 +12,8 @@ public record UserResponse(
     boolean active,
     boolean emailVerified,
     Set<String> roles,
+    String phone,
+    String whatsapp,
     Instant createdAt
 
 ) {

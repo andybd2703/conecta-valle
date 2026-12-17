@@ -5,6 +5,7 @@ import com.conectavalle.backend.publication.entity.*;
 import com.conectavalle.backend.publication.exception.PublicationException;
 import com.conectavalle.backend.publication.mapper.PublicationMapper;
 import com.conectavalle.backend.publication.repository.PublicationRepository;
+import com.conectavalle.backend.publication.repository.PublicationSpecifications;
 import com.conectavalle.backend.category.repository.CategoryRepository;
 import com.conectavalle.backend.municipality.repository.MunicipalityRepository;
 import com.conectavalle.backend.user.entity.User;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,13 +34,35 @@ public class PublicationService {
     private final UserRepository userRepository;
     private final PublicationMapper publicationMapper;
 
-    public PublicationPage findAllPublic(int page, int size) {
+    public PublicationPage findAllPublic(
+            int page,
+            int size,
+            CatalogCriteria criteria) {
 
         return PublicationPage.from(
                 publicationRepository
-                        .findAllByStatus(
-                                PublicationStatus.PUBLISHED,
-                                pagination(page, size, "publishedAt"))
+                        .findAll(
+                                PublicationSpecifications.publicCatalog(criteria),
+                                pagination(page, size, criteria.sort()))
+                        .map(publication -> publicationMapper.toResponse(publication)));
+    }
+
+    public PublicationPage findForAdmin(
+            int page,
+            int size,
+            PublicationStatus status,
+            String text) {
+
+        return PublicationPage.from(
+                publicationRepository
+                        .findAll(
+                                PublicationSpecifications.adminCatalog(status, text),
+                                pagination(
+                                        page,
+                                        size,
+                                        Sort.by(
+                                                Sort.Order.desc("createdAt"),
+                                                Sort.Order.desc("id"))))
                         .map(publication -> publicationMapper.toResponse(publication)));
     }
 
@@ -141,6 +165,41 @@ public class PublicationService {
                             HttpStatus.CONFLICT,
                             "El municipio ya no está disponible."));
 
+            publication.setPublishedAt(Instant.now());
+        }
+
+        publication.setStatus(target);
+
+        return publicationMapper.toResponse(
+                publicationRepository.saveAndFlush(publication));
+    }
+
+    @Transactional
+    public PublicationResponse moderate(
+            Long id,
+            PublicationStatusRequest request) {
+
+        Publication publication = publicationRepository
+                .findByIdForUpdate(id)
+                .orElseThrow(this::notFound);
+
+        validateVersion(publication, request.version());
+
+        PublicationStatus current = publication.getStatus();
+        PublicationStatus target = request.status();
+
+        if (current == target) {
+            return publicationMapper.toResponse(publication);
+        }
+
+        if (!adminCanTransition(current, target)) {
+            throw new PublicationException(
+                    HttpStatus.CONFLICT,
+                    "No se permite el cambio de estado solicitado.");
+        }
+
+        if (target == PublicationStatus.PUBLISHED
+                && publication.getPublishedAt() == null) {
             publication.setPublishedAt(Instant.now());
         }
 
@@ -255,6 +314,20 @@ public class PublicationService {
         };
     }
 
+    private boolean adminCanTransition(
+            PublicationStatus current,
+            PublicationStatus target) {
+
+        return switch (current) {
+            case DRAFT, CLOSED -> target == PublicationStatus.ARCHIVED;
+            case PUBLISHED -> target == PublicationStatus.PAUSED
+                    || target == PublicationStatus.ARCHIVED;
+            case PAUSED -> target == PublicationStatus.PUBLISHED
+                    || target == PublicationStatus.ARCHIVED;
+            case ARCHIVED -> false;
+        };
+    }
+
     private PageRequest pagination(int page, int size, String sortField) {
 
         if (page < 0 || page > 10000 || size < 1 || size > 50) {
@@ -263,13 +336,15 @@ public class PublicationService {
                     "Paginación inválida.");
         }
 
-        return PageRequest.of(
+        return pagination(
                 page,
                 size,
                 Sort.by(
                         Sort.Order.desc(sortField),
                         Sort.Order.desc("id")));
     }
+
+    private PageRequest pagination(int page, int size, Sort sort) {
 
     private PublicationException notFound() {
 

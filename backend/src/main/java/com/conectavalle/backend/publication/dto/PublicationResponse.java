@@ -17,6 +17,8 @@ public record PublicationResponse(
         String municipalityName,
         Long ownerId,
         String ownerName,
+        String ownerPhone,
+        String ownerWhatsapp,
         Instant publishedAt,
         Instant createdAt,
         Instant updatedAt,

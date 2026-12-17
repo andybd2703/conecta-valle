@@ -1,58 +1,84 @@
-<main class="home">
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <span class="eyebrow"><span class="eyebrow__dot"></span> Hecho cerca. Para gente de aquí.</span>
+        <h1 id="hero-title">Lo mejor del Valle,<br /><em>a la vuelta de casa.</em></h1>
+        <p>Compra, vende y descubre lo que ofrecen las personas y negocios de nuestra región.</p>
 
-  <header class="home__header">
-    <h1>Conecta Valle</h1>
-
-    <p>
-      Encuentra, publica y conecta con personas
-      del Valle del Cauca.
-    </p>
-  </header>
-
-  <section class="categories">
-
-    <h2>Explora nuestras categorías</h2>
-
-    @if (loading()) {
-
-    <p>Cargando categorías...</p>
-
-    } @else if (error()) {
-
-    <div class="categories__error">
-
-      <p>{{ error() }}</p>
-
-      <button type="button" (click)="loadCategories()">
-        Reintentar
-      </button>
-
+        <form class="search" role="search" (submit)="$event.preventDefault()">
+          <span class="search__icon" aria-hidden="true">⌕</span>
+          <label class="visually-hidden" for="market-search">¿Qué estás buscando?</label>
+          <input id="market-search" type="search" placeholder="¿Qué estás buscando?" [value]="query()" (input)="search($event)" />
+          <button type="submit">Buscar</button>
+        </form>
+        <div class="hero__meta"><span>📍</span> Valle del Cauca, Colombia <span class="hero__separator">·</span> Compra local, conecta mejor</div>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="hill hill--back"></div>
+        <div class="hill hill--front"></div>
+        <div class="hero-stamp"><span>Hecho</span><strong>con<br />orgullo</strong><span>vallecaucano</span><b>✳</b></div>
+        <div class="hero-note">Cali · Palmira · Buga · y más</div>
+      </div>
     </div>
-
-    } @else {
-
-    <div class="categories__grid">
-
-      @for (category of categories(); track category.id) {
-
-      <article class="category-card">
-
-        <h3>{{ category.name }}</h3>
-
-        <p>{{ category.description }}</p>
-
-      </article>
-
-      } @empty {
-
-      <p>No hay categorías disponibles.</p>
-
-      }
-
-    </div>
-
-    }
-
   </section>
 
+  <section class="category-section section-wrap" aria-labelledby="categories-title">
+    <div class="section-heading">
+      <div><span class="section-kicker">Encuentra tu próximo favorito</span><h2 id="categories-title">Explora por categoría</h2></div>
+      @if (selectedCategory() !== null) { <button class="clear-filter" type="button" (click)="selectCategory(selectedCategory()!)">Ver todas <span>×</span></button> }
+    </div>
+    @if (loadingCategories()) {
+      <div class="category-grid" aria-label="Cargando categorías">@for (item of [1,2,3,4,5,6]; track item) { <div class="category-skeleton"></div> }</div>
+    } @else if (categoriesError()) {
+      <div class="inline-error">No pudimos cargar las categorías. <button type="button" (click)="loadCategories()">Intentar de nuevo</button></div>
+    } @else {
+      <div class="category-grid">
+        @for (category of categories(); track category.id; let index = $index) {
+          <button class="category-tile" [class.category-tile--selected]="selectedCategory() === category.id" type="button" (click)="selectCategory(category.id)" [attr.aria-pressed]="selectedCategory() === category.id">
+            <span class="category-tile__icon" [class]="'category-tile__icon category-tile__icon--' + (index % 6)">{{ category.name.slice(0, 1) }}</span>
+            <span class="category-tile__name">{{ category.name }}</span><span class="category-tile__arrow">↗</span>
+          </button>
+        } @empty { <p class="empty-note">Pronto encontrarás categorías para explorar.</p> }
+      </div>
+    }
+  </section>
+
+  <section class="listings section-wrap" aria-labelledby="listings-title">
+    <div class="section-heading listings__heading">
+      <div><span class="section-kicker">El mercado se mueve</span><h2 id="listings-title">Recién publicado</h2></div>
+      <span class="listing-count">{{ filteredPublications().length }} {{ filteredPublications().length === 1 ? 'anuncio' : 'anuncios' }}</span>
+    </div>
+    @if (loadingPublications()) {
+      <div class="listing-grid" aria-label="Cargando anuncios">@for (item of [1,2,3,4]; track item) { <div class="listing-skeleton"></div> }</div>
+    } @else if (publicationsError()) {
+      <div class="listing-empty"><span class="listing-empty__icon">↻</span><h3>Los anuncios no están disponibles por ahora</h3><p>Intenta de nuevo en un momento.</p><button type="button" (click)="loadPublications()">Volver a cargar</button></div>
+    } @else if (filteredPublications().length) {
+      <div class="listing-grid">
+        @for (publication of filteredPublications(); track publication.id) {
+          <article class="listing-card">
+            <div class="listing-card__image">
+              @if (publication.imageUrl) {
+                <img [src]="publication.imageUrl" [alt]="publication.title" loading="lazy" />
+              } @else {
+                <span class="image-mark">{{ publication.categoryName.slice(0, 1) }}</span>
+              }
+              <span class="listing-card__category">{{ publication.categoryName }}</span>
+            </div>
+            <div class="listing-card__body">
+              <div class="listing-card__location"><span>⌖</span> {{ publication.municipalityName }}</div>
+              <h3>{{ publication.title }}</h3>
+              <p class="listing-card__description">{{ publication.description }}</p>
+              <div class="listing-card__footer"><strong>{{ publication.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}</strong><span>por {{ publication.ownerName }}</span></div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="listing-empty"><span class="listing-empty__icon">⌕</span><h3>{{ query() || selectedCategory() !== null ? 'No encontramos resultados' : 'El mercado está empezando' }}</h3><p>{{ query() || selectedCategory() !== null ? 'Prueba con otras palabras o explora todas las categorías.' : 'Cuando se publiquen anuncios, los encontrarás aquí.' }}</p>@if (query() || selectedCategory() !== null) { <button type="button" (click)="query.set(''); selectedCategory.set(null)">Limpiar búsqueda</button> }</div>
+    }
+  </section>
+
+  <section class="local-banner"><div class="local-banner__mark">✳</div><div><span>La región crece cuando nos conectamos</span><h2>Lo que buscas puede estar más cerca de lo que crees.</h2></div><a routerLink="/register">Únete a la comunidad <span>↗</span></a></section>
 </main>
