@@ -41,6 +41,12 @@ public class User {
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified = false;
 
+    @Column(length = 10)
+    private String phone;
+
+    @Column(length = 10)
+    private String whatsapp;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "user_roles",

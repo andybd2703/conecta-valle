@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
@@ -33,8 +32,9 @@ public class JwtService {
         List<String> roles = authentication
                 .getAuthorities()
                 .stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> authority.getAuthority())
+                .filter(authority -> authority != null
+                        && authority.startsWith("ROLE_"))
                 .map(authority -> authority.substring(5))
                 .distinct()
                 .sorted()

@@ -1,43 +1,18 @@
 <header class="header">
-
-  <a class="header__brand" routerLink="/">
-    Conecta Valle
+  <a class="header__brand" routerLink="/" aria-label="Conecta Valle, inicio">
+    <span class="header__symbol">cv</span>
+    <span>conecta<span class="header__brand-accent">valle</span><small>EL MERCADO DE NUESTRA TIERRA</small></span>
   </a>
 
   <nav class="header__nav" aria-label="Navegación principal">
-
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-      Inicio
-    </a>
-
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Explorar</a>
     @if (isAuthenticated()) {
-
-    @if (isAdmin()) {
-    <span class="header__role">Administrador</span>
-
-    <a routerLink="/admin" routerLinkActive="active">
-      Administración
-    </a>
-    }
-
-    <a routerLink="/profile" routerLinkActive="active">
-      Mi perfil
-    </a>
-
-    <span class="header__email">
-      {{ session()?.email }}
-    </span>
-
+      @if (isAdmin()) { <span class="header__role">Administrador</span><a routerLink="/admin" routerLinkActive="active">Administración</a> }
+      <a routerLink="/profile" routerLinkActive="active">Mi perfil</a>
+      <span class="header__email">{{ session()?.email }}</span>
     } @else {
-
-    <a routerLink="/login" routerLinkActive="active">
-      Iniciar sesión
-    </a>
-
-    <a class="header__register" routerLink="/register">
-      Registrarse
-    </a>
-
+      <a class="header__login" routerLink="/login" routerLinkActive="active">Iniciar sesión</a>
+      <a class="header__register" routerLink="/register">Crear cuenta <span>↗</span></a>
     }
   </nav>
 </header>

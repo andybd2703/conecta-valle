@@ -24,7 +24,7 @@ public class UserService {
 
         User user = userRepository
                 .findByEmail(email)
-                .filter(User::isActive)
+                .filter(account -> account.isActive())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "Usuario no autorizado"));

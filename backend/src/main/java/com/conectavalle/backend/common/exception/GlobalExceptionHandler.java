@@ -9,7 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
-
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -71,5 +71,19 @@ public class GlobalExceptionHandler {
                 .status(exception.getStatusCode())
                 .headers(exception.getHeaders())
                 .body(response);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleMaxUploadSize(
+            MaxUploadSizeExceededException ex,
+            HttpServletRequest request) {
+
+        return ResponseEntity.status(413)
+                .body(new ApiError(
+                        Instant.now(),
+                        413,
+                        "La imagen supera el tamaño máximo permitido.",
+                        request.getRequestURI(),
+                        Map.of()));
     }
 }
