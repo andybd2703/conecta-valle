@@ -30,6 +30,12 @@ spring:
     log-request-details: false
     log-resolved-exception: false
 
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 server:
   port: 8081
   address: 127.0.0.1
@@ -42,7 +48,10 @@ management:
   endpoint:
     health:
       show-details: never
+
 app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
   security:
     jwt:
       secret: ${JWT_SECRET}
@@ -52,3 +61,14 @@ app:
     refresh:
       session-ttl: 604800
       cookie-secure: ${AUTH_COOKIE_SECURE:true}
+    rate-limit:
+      enabled: ${AUTH_RATE_LIMIT_ENABLED:true}
+      max-requests: ${AUTH_RATE_LIMIT_MAX_REQUESTS:10}
+      window-seconds: ${AUTH_RATE_LIMIT_WINDOW_SECONDS:60}
+  storage:
+    minio:
+      endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9100}
+      access-key: ${MINIO_ROOT_USER}
+      secret-key: ${MINIO_ROOT_PASSWORD}
+      bucket: ${MINIO_BUCKET:publication-images}
+      verify-on-startup: ${MINIO_VERIFY_ON_STARTUP:true}

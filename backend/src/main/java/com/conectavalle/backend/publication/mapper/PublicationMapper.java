@@ -10,6 +10,13 @@ public class PublicationMapper {
 
     public PublicationResponse toResponse(Publication publication) {
 
+        return toResponse(publication, true);
+    }
+
+    public PublicationResponse toResponse(
+            Publication publication,
+            boolean includeContact) {
+
         return new PublicationResponse(
                 publication.getId(),
                 publication.getTitle(),
@@ -22,8 +29,8 @@ public class PublicationMapper {
                 publication.getMunicipality().getName(),
                 publication.getOwner().getId(),
                 publication.getOwner().getFirstName(),
-                publication.getOwner().getPhone(),
-                publication.getOwner().getWhatsapp(),
+                includeContact ? publication.getOwner().getPhone() : null,
+                includeContact ? publication.getOwner().getWhatsapp() : null,
                 publication.getPublishedAt(),
                 publication.getCreatedAt(),
                 publication.getUpdatedAt(),

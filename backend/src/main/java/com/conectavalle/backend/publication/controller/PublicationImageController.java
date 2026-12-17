@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.List;
 
 @RestController
@@ -46,8 +47,8 @@ public class PublicationImageController {
             @PathVariable Long imageId) {
 
         return imageResponse(
-                imageService.downloadPublic(
-                        publicationId, imageId));
+                imageService.downloadPublic(publicationId, imageId),
+                CacheControl.maxAge(Duration.ofHours(24)).cachePublic());
     }
 
     @GetMapping("/mine/{publicationId}/images/{imageId}")
@@ -60,7 +61,8 @@ public class PublicationImageController {
                 imageService.downloadMine(
                         authentication.getName(),
                         publicationId,
-                        imageId));
+                        imageId),
+                CacheControl.noStore());
     }
 
     @PostMapping(
@@ -95,13 +97,14 @@ public class PublicationImageController {
     }
 
     private ResponseEntity<byte[]> imageResponse(
-            PublicationImageContent image) {
+            PublicationImageContent image,
+            CacheControl cacheControl) {
 
         return ResponseEntity.ok()
                 .contentType(
                         MediaType.parseMediaType(image.contentType()))
                 .contentLength(image.bytes().length)
-                .cacheControl(CacheControl.noStore())
+                .cacheControl(cacheControl)
                 .body(image.bytes());
     }
 }

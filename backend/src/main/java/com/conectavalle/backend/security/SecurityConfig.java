@@ -2,6 +2,7 @@ package com.conectavalle.backend.security;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -11,26 +12,42 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.conectavalle.backend.security.handler.SecurityErrorHandler;
+import com.conectavalle.backend.security.ratelimit.AuthRateLimitFilter;
 
 import jakarta.servlet.DispatcherType;
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http, SecurityErrorHandler securityErrorHandler) throws Exception {
+            HttpSecurity http,
+            SecurityErrorHandler securityErrorHandler,
+            JsonMapper jsonMapper,
+            @Value("${app.security.rate-limit.enabled:true}") boolean rateLimitEnabled,
+            @Value("${app.security.rate-limit.max-requests:10}") int rateLimitMaxRequests,
+            @Value("${app.security.rate-limit.window-seconds:60}") long rateLimitWindowSeconds) throws Exception {
+
+        AuthRateLimitFilter rateLimitFilter = new AuthRateLimitFilter(
+                jsonMapper,
+                rateLimitEnabled,
+                rateLimitMaxRequests,
+                rateLimitWindowSeconds);
 
         return http
 
                 .cors(Customizer.withDefaults())
 
                 .csrf(csrf -> csrf.spa())
+
+                .addFilterBefore(rateLimitFilter, CsrfFilter.class)
 
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(securityErrorHandler)
@@ -178,12 +195,17 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:4200}") List<String> allowedOrigins) {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:4200"));
+        List<String> origins = allowedOrigins.stream()
+                .map(origin -> origin.strip())
+                .filter(origin -> !origin.isEmpty())
+                .toList();
+
+        configuration.setAllowedOrigins(origins);
 
         configuration.setAllowedMethods(
                 List.of(

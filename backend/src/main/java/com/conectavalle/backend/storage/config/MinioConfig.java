@@ -48,26 +48,37 @@ public class MinioConfig {
 
         return args -> {
 
-            boolean exists = minioClient.bucketExists(
-                    BucketExistsArgs.builder()
-                            .bucket(bucket)
-                            .build());
+            try {
 
-            if (!exists) {
-
-                minioClient.makeBucket(
-                        MakeBucketArgs.builder()
+                boolean exists = minioClient.bucketExists(
+                        BucketExistsArgs.builder()
                                 .bucket(bucket)
                                 .build());
 
-                log.info("MinIO bucket created: {}", bucket);
+                if (!exists) {
 
-            } else {
+                    minioClient.makeBucket(
+                            MakeBucketArgs.builder()
+                                    .bucket(bucket)
+                                    .build());
 
-                log.info("MinIO bucket already exists: {}", bucket);
+                    log.info("MinIO bucket created: {}", bucket);
+
+                } else {
+
+                    log.info("MinIO bucket already exists: {}", bucket);
+                }
+
+                log.info("MinIO storage initialized successfully");
+
+            } catch (Exception ex) {
+
+                log.warn(
+                        "No se pudo verificar o inicializar el bucket '{}' en MinIO al arrancar; "
+                                + "la aplicación continuará sin almacenamiento disponible hasta que MinIO responda: {}",
+                        bucket,
+                        ex.getMessage());
             }
-
-            log.info("MinIO storage initialized successfully");
         };
     }
 }

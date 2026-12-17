@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:conecta_valle_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    show-sql: false
+
+  flyway:
+    enabled: false
+
+app:
+  cors:
+    allowed-origins: http://localhost:4200
+  security:
+    jwt:
+      secret: test-jwt-secret-key-for-conecta-valle-unit-tests-2026
+      issuer: conecta-valle
+      audience: conecta-valle-api
+      access-token-ttl: 900
+    refresh:
+      session-ttl: 604800
+      cookie-secure: false
+    rate-limit:
+      enabled: true
+      max-requests: 10
+      window-seconds: 60
+  storage:
+    minio:
+      endpoint: http://127.0.0.1:9100
+      access-key: test-minio-user
+      secret-key: test-minio-password
+      bucket: publication-images
+      verify-on-startup: false

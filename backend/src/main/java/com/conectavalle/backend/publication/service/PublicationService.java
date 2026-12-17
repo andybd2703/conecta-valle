@@ -15,11 +15,11 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Objects;
 
@@ -39,12 +39,21 @@ public class PublicationService {
             int size,
             CatalogCriteria criteria) {
 
+        return findAllPublic(page, size, criteria, false);
+    }
+
+    public PublicationPage findAllPublic(
+            int page,
+            int size,
+            CatalogCriteria criteria,
+            boolean includeContact) {
+
         return PublicationPage.from(
                 publicationRepository
                         .findAll(
                                 PublicationSpecifications.publicCatalog(criteria),
                                 pagination(page, size, criteria.sort()))
-                        .map(publication -> publicationMapper.toResponse(publication)));
+                        .map(publication -> publicationMapper.toResponse(publication, includeContact)));
     }
 
     public PublicationPage findForAdmin(
@@ -68,9 +77,14 @@ public class PublicationService {
 
     public PublicationResponse findPublicById(Long id) {
 
+        return findPublicById(id, false);
+    }
+
+    public PublicationResponse findPublicById(Long id, boolean includeContact) {
+
         return publicationRepository
                 .findByIdAndStatus(id, PublicationStatus.PUBLISHED)
-                .map(publication -> publicationMapper.toResponse(publication))
+                .map(publication -> publicationMapper.toResponse(publication, includeContact))
                 .orElseThrow(() -> notFound());
     }
 
@@ -95,14 +109,20 @@ public class PublicationService {
     @Transactional
     public PublicationResponse create(
             String email,
-            PublicationRequest request) {
+            CreatePublicationRequest request) {
 
         Publication publication = new Publication();
 
         publication.setOwner(currentUser(email));
         publication.setStatus(PublicationStatus.DRAFT);
 
-        applyRequest(publication, request);
+        applyFields(
+                publication,
+                request.title(),
+                request.description(),
+                request.price(),
+                request.categoryId(),
+                request.municipalityCode());
 
         return publicationMapper.toResponse(
                 publicationRepository.saveAndFlush(publication));
@@ -112,7 +132,7 @@ public class PublicationService {
     public PublicationResponse update(
             String email,
             Long id,
-            PublicationRequest request) {
+            UpdatePublicationRequest request) {
 
         Publication publication = ownedPublication(email, id);
 
@@ -126,7 +146,13 @@ public class PublicationService {
                     "No se puede editar una publicación cerrada o archivada.");
         }
 
-        applyRequest(publication, request);
+        applyFields(
+                publication,
+                request.title(),
+                request.description(),
+                request.price(),
+                request.categoryId(),
+                request.municipalityCode());
 
         return publicationMapper.toResponse(
                 publicationRepository.saveAndFlush(publication));
@@ -165,7 +191,9 @@ public class PublicationService {
                             HttpStatus.CONFLICT,
                             "El municipio ya no está disponible."));
 
-            publication.setPublishedAt(Instant.now());
+            if (publication.getPublishedAt() == null) {
+                publication.setPublishedAt(Instant.now());
+            }
         }
 
         publication.setStatus(target);
@@ -200,7 +228,9 @@ public class PublicationService {
 
         if (target == PublicationStatus.PUBLISHED
                 && publication.getPublishedAt() == null) {
-            publication.setPublishedAt(Instant.now());
+            if (publication.getPublishedAt() == null) {
+                publication.setPublishedAt(Instant.now());
+            }
         }
 
         publication.setStatus(target);
@@ -220,12 +250,16 @@ public class PublicationService {
                         version));
     }
 
-    private void applyRequest(
+    private void applyFields(
             Publication publication,
-            PublicationRequest request) {
+            String rawTitle,
+            String rawDescription,
+            BigDecimal price,
+            Long categoryId,
+            String municipalityCode) {
 
-        String title = request.title().strip();
-        String description = request.description().strip();
+        String title = rawTitle.strip();
+        String description = rawDescription.strip();
 
         if (title.codePointCount(0, title.length()) < 5 ||
                 description.codePointCount(0, description.length()) < 10) {
@@ -236,20 +270,20 @@ public class PublicationService {
         }
 
         var category = categoryRepository
-                .findByIdAndActiveTrue(request.categoryId())
+                .findByIdAndActiveTrue(categoryId)
                 .orElseThrow(() -> new PublicationException(
                         HttpStatus.BAD_REQUEST,
                         "La categoría no existe o está inactiva."));
 
         var municipality = municipalityRepository
-                .findByCodeAndActiveTrue(request.municipalityCode())
+                .findByCodeAndActiveTrue(municipalityCode)
                 .orElseThrow(() -> new PublicationException(
                         HttpStatus.BAD_REQUEST,
                         "El municipio no existe o está inactivo."));
 
         publication.setTitle(title);
         publication.setDescription(description);
-        publication.setPrice(request.price());
+        publication.setPrice(price);
         publication.setCategory(category);
         publication.setMunicipality(municipality);
     }
@@ -263,13 +297,20 @@ public class PublicationService {
                         "El usuario no está disponible."));
     }
 
+    private PublicationException notFound() {
+
+        return new PublicationException(
+                HttpStatus.NOT_FOUND,
+                "La publicación no existe.");
+    }
+
     private Publication ownedPublication(String email, Long id) {
 
         User owner = currentUser(email);
 
         return publicationRepository
                 .findByIdAndOwnerId(id, owner.getId())
-                .orElseThrow(() -> notFound());
+                .orElseThrow(this::notFound);
     }
 
     private void validateVersion(Publication publication, Long version) {
@@ -294,21 +335,21 @@ public class PublicationService {
         return switch (current) {
 
             case DRAFT ->
-                    target == PublicationStatus.PUBLISHED ||
-                    target == PublicationStatus.ARCHIVED;
+                target == PublicationStatus.PUBLISHED ||
+                        target == PublicationStatus.ARCHIVED;
 
             case PUBLISHED ->
-                    target == PublicationStatus.PAUSED ||
-                    target == PublicationStatus.CLOSED ||
-                    target == PublicationStatus.ARCHIVED;
+                target == PublicationStatus.PAUSED ||
+                        target == PublicationStatus.CLOSED ||
+                        target == PublicationStatus.ARCHIVED;
 
             case PAUSED ->
-                    target == PublicationStatus.PUBLISHED ||
-                    target == PublicationStatus.CLOSED ||
-                    target == PublicationStatus.ARCHIVED;
+                target == PublicationStatus.PUBLISHED ||
+                        target == PublicationStatus.CLOSED ||
+                        target == PublicationStatus.ARCHIVED;
 
             case CLOSED ->
-                    target == PublicationStatus.ARCHIVED;
+                target == PublicationStatus.ARCHIVED;
 
             case ARCHIVED -> false;
         };
@@ -330,12 +371,6 @@ public class PublicationService {
 
     private PageRequest pagination(int page, int size, String sortField) {
 
-        if (page < 0 || page > 10000 || size < 1 || size > 50) {
-            throw new PublicationException(
-                    HttpStatus.BAD_REQUEST,
-                    "Paginación inválida.");
-        }
-
         return pagination(
                 page,
                 size,
@@ -346,10 +381,12 @@ public class PublicationService {
 
     private PageRequest pagination(int page, int size, Sort sort) {
 
-    private PublicationException notFound() {
+        if (page < 0 || page > 10000 || size < 1 || size > 50) {
+            throw new PublicationException(
+                    HttpStatus.BAD_REQUEST,
+                    "Paginación inválida.");
+        }
 
-        return new PublicationException(
-                HttpStatus.NOT_FOUND,
-                "Publicación no encontrada.");
+        return PageRequest.of(page, size, sort);
     }
 }
