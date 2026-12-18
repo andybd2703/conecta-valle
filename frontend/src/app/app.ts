@@ -16,6 +16,8 @@ export class App {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
+  currentYear = new Date().getFullYear();
+
   constructor() {
     afterNextRender(() => {
       this.authService

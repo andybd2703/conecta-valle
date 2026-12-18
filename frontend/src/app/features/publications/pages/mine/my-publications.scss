@@ -1,5 +1,3 @@
-@use '../../../../../styles/tokens';
-
 .my-publications-container {
   max-width: 900px;
   margin: 40px auto;
@@ -10,45 +8,53 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 1rem;
 
     h1 {
       font-size: 28px;
-      color: tokens.$color-primary-dark;
+      color: var(--color-primary-dark);
       margin-bottom: 4px;
     }
 
     .subtitle {
-      color: #666;
+      color: var(--text-secondary);
       font-size: 14px;
     }
   }
 
   .btn-primary {
-    background-color: tokens.$color-primary;
+    background-color: var(--color-primary);
     color: white;
     padding: 10px 18px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     text-decoration: none;
-    font-weight: 650;
-    transition: background-color 0.2s;
-
-    &:hover {
-      background-color: tokens.$color-primary-dark;
-    }
-  }
-
-  .btn-secondary {
-    background-color: #e2e8f0;
-    color: #334155;
-    padding: 8px 14px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
     border: none;
     cursor: pointer;
 
     &:hover {
-      background-color: #cbd5e1;
+      background-color: var(--color-primary-dark);
+      transform: translateY(-1px);
+    }
+  }
+
+  .btn-secondary {
+    background-color: var(--color-accent-soft);
+    color: var(--color-primary);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: var(--color-accent);
+      color: white;
     }
 
     &:disabled {
@@ -58,17 +64,18 @@
   }
 
   .btn-action {
-    background-color: tokens.$color-cream;
-    color: tokens.$color-primary-dark;
-    border: 1px solid tokens.$color-primary;
+    background-color: var(--bg-hero);
+    color: var(--color-primary-dark);
+    border: 1px solid var(--color-primary);
     padding: 8px 12px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: 14px;
     cursor: pointer;
     font-weight: 500;
+    transition: all 0.2s ease;
 
     &:hover {
-      background-color: #e5ecd9;
+      background-color: var(--color-primary-soft);
     }
 
     &:disabled {
@@ -78,17 +85,19 @@
   }
 
   .btn-danger {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border: none;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
     padding: 8px 12px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: 14px;
     cursor: pointer;
     font-weight: 500;
+    transition: all 0.2s ease;
 
     &:hover {
-      background-color: #fecaca;
+      background-color: var(--color-accent);
+      color: white;
     }
 
     &:disabled {
@@ -98,11 +107,12 @@
   }
 
   .alert-error {
-    background-color: #fee2e2;
-    color: #991b1b;
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
     padding: 12px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     margin-bottom: 20px;
+    border: 1px solid var(--color-accent);
   }
 
   .state-container {
@@ -116,8 +126,8 @@
     .spinner {
       width: 40px;
       height: 40px;
-      border: 4px solid #e2e8f0;
-      border-top-color: tokens.$color-primary;
+      border: 4px solid var(--color-primary-soft);
+      border-top-color: var(--color-primary);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -126,12 +136,13 @@
   .empty-state {
     text-align: center;
     padding: 60px 20px;
-    background: #f8fafc;
-    border-radius: 12px;
+    background: var(--bg-page);
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--border-subtle);
 
     p {
       margin-bottom: 20px;
-      color: #64748b;
+      color: var(--text-secondary);
     }
   }
 
@@ -141,15 +152,26 @@
     gap: 16px;
 
     .publication-card {
-      background: white;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
       padding: 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 20px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      @media (max-width: 768px) {
+        flex-direction: column;
+        align-items: flex-start;
+      }
 
       .card-main {
         flex: 1;
@@ -159,17 +181,19 @@
           align-items: center;
           gap: 12px;
           margin-bottom: 8px;
+          flex-wrap: wrap;
 
           h3 {
             margin: 0;
             font-size: 18px;
 
             a {
-              color: tokens.$color-primary-dark;
+              color: var(--color-primary-dark);
               text-decoration: none;
 
               &:hover {
                 text-decoration: underline;
+                color: var(--color-primary);
               }
             }
           }
@@ -178,35 +202,38 @@
         .status-badge {
           font-size: 11px;
           font-weight: 700;
-          padding: 3px 8px;
-          border-radius: 12px;
+          padding: 4px 10px;
+          border-radius: 20px;
           text-transform: uppercase;
+          letter-spacing: 0.5px;
 
-          &.status-draft { background: #fef3c7; color: #92400e; }
-          &.status-published { background: #dcfce7; color: #166534; }
-          &.status-paused { background: #e0f2fe; color: #0369a1; }
-          &.status-closed { background: #f1f5f9; color: #475569; }
-          &.status-archived { background: #fee2e2; color: #991b1b; }
+          &.status-draft { background: var(--color-accent-soft); color: var(--color-accent); }
+          &.status-published { background: var(--color-primary-soft); color: var(--color-primary); }
+          &.status-paused { background: var(--bg-hero); color: var(--color-primary-dark); }
+          &.status-closed { background: var(--bg-page); color: var(--text-secondary); }
+          &.status-archived { background: #fee2e2; color: #991b1b; } // Keep some semantic colors if missing in tokens
         }
 
         .meta-row {
           display: flex;
           gap: 16px;
           font-size: 13px;
-          color: #64748b;
+          color: var(--text-secondary);
           margin-bottom: 12px;
+          flex-wrap: wrap;
         }
 
         .price-row {
           .price {
             font-size: 16px;
             font-weight: 700;
-            color: tokens.$color-primary;
+            color: var(--color-primary);
           }
           .price-negotiable {
             font-size: 14px;
-            color: #64748b;
+            color: var(--text-secondary);
             font-style: italic;
+            margin-left: 0.5rem;
           }
         }
       }
@@ -217,6 +244,11 @@
         gap: 8px;
         align-items: center;
         justify-content: flex-end;
+
+        @media (max-width: 768px) {
+          width: 100%;
+          justify-content: flex-start;
+        }
       }
     }
   }
@@ -226,9 +258,9 @@
     justify-content: center;
     align-items: center;
     gap: 16px;
-    margin-top: 24px;
+    margin-top: 32px;
     font-size: 14px;
-    color: #475569;
+    color: var(--text-secondary);
   }
 }
 

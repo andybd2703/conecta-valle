@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -24,7 +24,7 @@ import { AuthService } from '../../core/auth/services/auth.service';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CurrencyPipe, RouterLink, FormsModule],
+  imports: [CurrencyPipe, RouterLink, FormsModule, NgOptimizedImage],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,6 +72,37 @@ export class Home {
     }
   });
 
+  readonly catalogStream$ = combineLatest([
+    toObservable(this.query),
+    toObservable(this.selectedCategory),
+    toObservable(this.selectedMunicipality),
+    toObservable(this.minPrice),
+    toObservable(this.maxPrice),
+    toObservable(this.sort),
+    toObservable(this.page),
+    toObservable(this.size),
+  ]).pipe(
+    debounceTime(350),
+    distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
+    switchMap(([q, categoryId, municipalityCode, minPrice, maxPrice, sort, page, size]) => {
+      this.loadingPublications.set(true);
+      this.publicationsError.set(false);
+      const criteria = {
+        q: q ? q.trim().slice(0, 100) : undefined,
+        categoryId: categoryId !== null ? categoryId : undefined,
+        municipalityCode: municipalityCode || undefined,
+        minPrice: minPrice !== null && !isNaN(minPrice) ? minPrice : undefined,
+        maxPrice: maxPrice !== null && !isNaN(maxPrice) ? maxPrice : undefined,
+        sort,
+        page,
+        size,
+      };
+      return this.publicationService.getCatalog(criteria);
+    }),
+    takeUntilDestroyed(this.destroyRef),
+    finalize(() => this.loadingPublications.set(false)),
+  );
+
   constructor() {
     afterNextRender(() => {
       this.loadCategories();
@@ -110,45 +141,7 @@ export class Home {
   }
 
   setupCatalogStream(): void {
-    const queryObs$ = toObservable(this.query);
-    const categoryObs$ = toObservable(this.selectedCategory);
-    const municipalityObs$ = toObservable(this.selectedMunicipality);
-    const minPriceObs$ = toObservable(this.minPrice);
-    const maxPriceObs$ = toObservable(this.maxPrice);
-    const sortObs$ = toObservable(this.sort);
-    const pageObs$ = toObservable(this.page);
-    const sizeObs$ = toObservable(this.size);
-
-    combineLatest([
-      queryObs$,
-      categoryObs$,
-      municipalityObs$,
-      minPriceObs$,
-      maxPriceObs$,
-      sortObs$,
-      pageObs$,
-      sizeObs$,
-    ]).pipe(
-      debounceTime(350),
-      distinctUntilChanged((prev, curr) => JSON.stringify(prev) === JSON.stringify(curr)),
-      switchMap(([q, categoryId, municipalityCode, minPrice, maxPrice, sort, page, size]) => {
-        this.loadingPublications.set(true);
-        this.publicationsError.set(false);
-        const criteria = {
-          q: q ? q.trim().slice(0, 100) : undefined,
-          categoryId: categoryId !== null ? categoryId : undefined,
-          municipalityCode: municipalityCode || undefined,
-          minPrice: minPrice !== null && !isNaN(minPrice) ? minPrice : undefined,
-          maxPrice: maxPrice !== null && !isNaN(maxPrice) ? maxPrice : undefined,
-          sort,
-          page,
-          size,
-        };
-        return this.publicationService.getCatalog(criteria);
-      }),
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.loadingPublications.set(false)),
-    ).subscribe({
+    this.catalogStream$.subscribe({
       next: (response: any) => {
         this.loadingPublications.set(false);
         if (Array.isArray(response)) {

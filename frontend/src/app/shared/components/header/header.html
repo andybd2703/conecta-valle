@@ -1,18 +1,67 @@
 <header class="header">
-  <a class="header__brand" routerLink="/" aria-label="Conecta Valle, inicio">
-    <span class="header__symbol">cv</span>
-    <span>conecta<span class="header__brand-accent">valle</span><small>EL MERCADO DE NUESTRA TIERRA</small></span>
-  </a>
+  <div class="header__container container">
+    <a class="header__brand" routerLink="/" (click)="closeMenu()">
+      <span class="header__logo-icon">
+        <span class="header__logo-dot"></span>
+      </span>
+      <span class="header__logo-text">conecta<span class="header__logo-valle">valle</span></span>
+    </a>
 
-  <nav class="header__nav" aria-label="Navegación principal">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Explorar</a>
-    @if (isAuthenticated()) {
-      @if (isAdmin()) { <span class="header__role">Administrador</span><a routerLink="/admin" routerLinkActive="active">Administración</a> }
-      <a routerLink="/profile" routerLinkActive="active">Mi perfil</a>
-      <span class="header__email">{{ session()?.email }}</span>
-    } @else {
-      <a class="header__login" routerLink="/login" routerLinkActive="active">Iniciar sesión</a>
-      <a class="header__register" routerLink="/register">Crear cuenta <span>↗</span></a>
-    }
-  </nav>
+    <!-- Desktop Navigation -->
+    <nav class="header__nav-desktop">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Explorar</a>
+      
+      @if (isAuthenticated()) {
+        <a routerLink="/publications/mine" routerLinkActive="active">Mis publicaciones</a>
+        <a routerLink="/publications/new" class="btn btn-primary btn-sm">
+          <span class="icon">+</span> Publicar
+        </a>
+        
+        <div class="header__user-pill">
+          <div class="header__avatar">{{ userInitial }}</div>
+          <span class="header__username">{{ displayName }}</span>
+          
+          <div class="header__dropdown">
+            <a routerLink="/profile">Mi perfil</a>
+            @if (isAdmin()) {
+              <a routerLink="/admin">Administración</a>
+            }
+            <hr>
+            <button (click)="logout()" class="header__logout-btn">Cerrar sesión</button>
+          </div>
+        </div>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active">Ingresar</a>
+        <a routerLink="/register" class="btn btn-primary">Crear cuenta</a>
+      }
+    </nav>
+
+    <!-- Mobile Toggle -->
+    <button class="header__toggle" (click)="toggleMenu()" [class.active]="isMenuOpen()" aria-label="Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <!-- Mobile Navigation -->
+  <div class="header__nav-mobile" [class.open]="isMenuOpen()">
+    <div class="header__nav-mobile-content">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Explorar</a>
+      
+      @if (isAuthenticated()) {
+        <a routerLink="/publications/mine" routerLinkActive="active" (click)="closeMenu()">Mis publicaciones</a>
+        <a routerLink="/publications/new" routerLinkActive="active" (click)="closeMenu()">Crear publicación</a>
+        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">Mi perfil</a>
+        @if (isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">Administración</a>
+        }
+        <hr>
+        <button (click)="logout()" class="header__logout-btn-mobile">Cerrar sesión</button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active" (click)="closeMenu()">Ingresar</a>
+        <a routerLink="/register" class="btn btn-primary" (click)="closeMenu()">Crear cuenta</a>
+      }
+    </div>
+  </div>
 </header>

@@ -1,76 +1,108 @@
 <main>
+  <!-- Editorial Hero Section -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__inner">
       <div class="hero__copy">
-        <span class="eyebrow"><span class="eyebrow__dot"></span> Hecho cerca. Para gente de aquí.</span>
-        <h1 id="hero-title">Lo mejor del Valle,<br /><em>a la vuelta de casa.</em></h1>
-        <p>Compra, vende y descubre lo que ofrecen las personas y negocios de nuestra región.</p>
+        <span class="eyebrow">
+          <span class="eyebrow__dot" aria-hidden="true"></span>
+          Hecho cerca. Para gente de aquí.
+        </span>
+        <h1 id="hero-title">
+          Lo mejor del Valle,<br />
+          <em>a la vuelta de casa.</em>
+        </h1>
+        <p>
+          Compra, vende y descubre lo que ofrecen las personas, creadores y negocios de nuestra región.
+        </p>
 
         <form class="search" role="search" (submit)="$event.preventDefault()">
           <span class="search__icon" aria-hidden="true">⌕</span>
-          <label class="visually-hidden" for="market-search">¿Qué estás buscando?</label>
-          <input
-            id="market-search"
-            type="search"
-            maxlength="100"
-            placeholder="¿Qué estás buscando? (máx. 100 caracteres)"
-            [value]="query()"
-            (input)="onSearchInput($event)"
-          />
+          <label class="visually-hidden" for="market-search">¿Qué estás buscando hoy en el Valle?</label>
+          <input id="market-search" type="search" maxlength="100" placeholder="¿Qué estás buscando hoy en el Valle?"
+            [value]="query()" (input)="onSearchInput($event)" />
           <button type="submit">Buscar</button>
         </form>
-        <div class="hero__meta"><span>📍</span> Valle del Cauca, Colombia <span class="hero__separator">·</span> Compra local, conecta mejor</div>
+
+        <div class="hero__meta" aria-label="Información de la región">
+          <span aria-hidden="true">📍</span> Valle del Cauca, Colombia
+          <span class="hero__separator" aria-hidden="true">·</span>
+          <span>Compra local, conecta mejor</span>
+        </div>
       </div>
-      <div class="hero__art" aria-hidden="true">
-        <div class="sun"></div>
-        <div class="hill hill--back"></div>
-        <div class="hill hill--front"></div>
-        <div class="hero-stamp"><span>Hecho</span><strong>con<br />orgullo</strong><span>vallecaucano</span><b>✳</b></div>
-        <div class="hero-note">Cali · Palmira · Buga · y más</div>
-      </div>
+
+      <figure class="hero-editorial-figure">
+        <img ngSrc="/images/farallones-atardecer.png" width="1200" height="900" priority
+          alt="Atardecer en los Farallones" />
+        <figcaption>Cali · Palmira · Buga · Tuluá · y más</figcaption>
+      </figure>
     </div>
   </section>
 
+  <!-- Categories Section with Chips -->
   <section class="category-section section-wrap" aria-labelledby="categories-title">
     <div class="section-heading">
-      <div><span class="section-kicker">Encuentra tu próximo favorito</span><h2 id="categories-title">Explora por categoría</h2></div>
-      @if (selectedCategory() !== null) { <button class="clear-filter" type="button" (click)="selectCategory(selectedCategory()!)">Ver todas <span>×</span></button> }
-    </div>
-    @if (loadingCategories()) {
-      <div class="category-grid" aria-label="Cargando categorías">@for (item of [1,2,3,4,5,6]; track item) { <div class="category-skeleton"></div> }</div>
-    } @else if (categoriesError()) {
-      <div class="inline-error">No pudimos cargar las categorías. <button type="button" (click)="loadCategories()">Intentar de nuevo</button></div>
-    } @else {
-      <div class="category-grid">
-        @for (category of categories(); track category.id; let index = $index) {
-          <button class="category-tile" [class.category-tile--selected]="selectedCategory() === category.id" type="button" (click)="selectCategory(category.id)" [attr.aria-pressed]="selectedCategory() === category.id">
-            <span class="category-tile__icon" [class]="'category-tile__icon category-tile__icon--' + (index % 6)">{{ category.name.slice(0, 1) }}</span>
-            <span class="category-tile__name">{{ category.name }}</span><span class="category-tile__arrow">↗</span>
-          </button>
-        } @empty { <p class="empty-note">Pronto encontrarás categorías para explorar.</p> }
+      <div>
+        <span class="section-kicker">Encuentra tu próximo favorito</span>
+        <h2 id="categories-title">Explora por categoría</h2>
       </div>
+      @if (selectedCategory() !== null) {
+      <button class="clear-filter" type="button" (click)="selectCategory(selectedCategory()!)">
+        Ver todas <span>×</span>
+      </button>
+      }
+    </div>
+
+    @if (loadingCategories()) {
+    <div class="category-grid" aria-label="Cargando categorías">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+      <div class="category-skeleton" aria-hidden="true"></div>
+      }
+    </div>
+    } @else if (categoriesError()) {
+    <div class="inline-error" role="alert">
+      No pudimos cargar las categorías.
+      <button type="button" (click)="loadCategories()">Intentar de nuevo</button>
+    </div>
+    } @else {
+    <div class="category-grid" role="region" aria-label="Lista de categorías">
+      @for (category of categories(); track category.id; let index = $index) {
+      <button class="category-tile" [class.category-tile--selected]="selectedCategory() === category.id" type="button"
+        (click)="selectCategory(category.id)" [attr.aria-pressed]="selectedCategory() === category.id">
+        <span class="category-tile__icon" [class]="'category-tile__icon category-tile__icon--' + (index % 6)"
+          aria-hidden="true">
+          {{ category.name.slice(0, 1) }}
+        </span>
+        <span class="category-tile__name">{{ category.name }}</span>
+        <span class="category-tile__arrow" aria-hidden="true">↗</span>
+      </button>
+      } @empty {
+      <p class="empty-note">Pronto encontrarás categorías para explorar en la región.</p>
+      }
+    </div>
     }
   </section>
 
-  <!-- Responsive Filter Bar (Mobile-first) -->
+  <!-- Floating / Responsive Filter Bar -->
   <section class="filter-bar-section section-wrap" aria-label="Filtros de catálogo">
-    <div class="filter-bar">
+    <div class="filter-bar" role="search" aria-label="Filtros avanzados">
       <div class="filter-group">
         <label for="municipality-select">Municipio</label>
         <select id="municipality-select" [value]="selectedMunicipality() ?? ''" (change)="onMunicipalityChange($event)">
           <option value="">Todos los municipios</option>
           @for (m of municipalities(); track m.code) {
-            <option [value]="m.code">{{ m.name }}</option>
+          <option [value]="m.code">{{ m.name }}</option>
           }
         </select>
       </div>
 
       <div class="filter-group filter-group--price">
-        <label>Precio (COP)</label>
+        <label>Rango de Precio (COP)</label>
         <div class="price-inputs">
-          <input type="number" placeholder="Mín" [(ngModel)]="minPrice" (ngModelChange)="onPriceChange()" min="0" />
-          <span>-</span>
-          <input type="number" placeholder="Máx" [(ngModel)]="maxPrice" (ngModelChange)="onPriceChange()" min="0" />
+          <input type="number" placeholder="Mín" [(ngModel)]="minPrice" (ngModelChange)="onPriceChange()" min="0"
+            aria-label="Precio mínimo" />
+          <span aria-hidden="true">-</span>
+          <input type="number" placeholder="Máx" [(ngModel)]="maxPrice" (ngModelChange)="onPriceChange()" min="0"
+            aria-label="Precio máximo" />
         </div>
       </div>
 
@@ -84,82 +116,100 @@
       </div>
 
       @if (hasActiveFilters()) {
-        <button class="clear-filters-btn" type="button" (click)="clearFilters()">Limpiar filtros <span>×</span></button>
+      <button class="clear-filters-btn" type="button" (click)="clearFilters()">
+        Limpiar filtros <span>×</span>
+      </button>
       }
     </div>
   </section>
 
+  <!-- Listings Grid Section (4/3 aspect ratio cards with category badge & price / A convenir) -->
   <section class="listings section-wrap" aria-labelledby="listings-title">
     <div class="section-heading listings__heading">
-      <div><span class="section-kicker">Catálogo activo</span><h2 id="listings-title">Publicaciones</h2></div>
-      <span class="listing-count">{{ totalElements() }} {{ totalElements() === 1 ? 'anuncio' : 'anuncios' }} encontrados</span>
+      <div>
+        <span class="section-kicker">Catálogo activo</span>
+        <h2 id="listings-title">Publicaciones</h2>
+      </div>
+      <span class="listing-count" aria-live="polite">
+        {{ totalElements() }} {{ totalElements() === 1 ? 'anuncio' : 'anuncios' }} encontrados
+      </span>
     </div>
-    @if (loadingPublications()) {
-      <div class="listing-grid" aria-label="Cargando anuncios">
-        @for (item of [1,2,3,4,5,6,7,8]; track item) { <div class="listing-skeleton"></div> }
-      </div>
-    } @else if (publicationsError()) {
-      <div class="listing-empty">
-        <span class="listing-empty__icon">↻</span>
-        <h3>Los anuncios no están disponibles por ahora</h3>
-        <p>Intenta de nuevo en un momento.</p>
-        <button type="button" (click)="setupCatalogStream()">Volver a cargar</button>
-      </div>
-    } @else if (publications().length) {
-      <div class="listing-grid">
-        @for (publication of publications(); track publication.id) {
-          <article class="listing-card" routerLink="/publications/{{ publication.id }}">
-            <div class="listing-card__image">
-              @if (publication.imageUrl) {
-                <img [src]="publication.imageUrl" [alt]="publication.title" loading="lazy" />
-              } @else {
-                <span class="image-mark">{{ publication.categoryName.slice(0, 1) }}</span>
-              }
-              <span class="listing-card__category">{{ publication.categoryName }}</span>
-            </div>
-            <div class="listing-card__body">
-              <div class="listing-card__location"><span>⌖</span> {{ publication.municipalityName }}</div>
-              <h3>{{ publication.title }}</h3>
-              <p class="listing-card__description">{{ publication.description }}</p>
-              <div class="listing-card__footer">
-                @if (publication.price !== null && publication.price !== undefined) {
-                  <strong>{{ publication.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}</strong>
-                } @else {
-                  <strong>A convenir</strong>
-                }
-                <span>por {{ publication.ownerName }}</span>
-              </div>
-            </div>
-          </article>
-        }
-      </div>
 
-      <!-- Pagination -->
-      @if (totalPages() > 1) {
-        <nav class="pagination" aria-label="Paginación de anuncios">
-          <button type="button" [disabled]="page() === 0" (click)="prevPage()">Anterior</button>
-          <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
-          <button type="button" [disabled]="page() >= totalPages() - 1" (click)="nextPage()">Siguiente</button>
-        </nav>
+    @if (loadingPublications()) {
+    <div class="listing-grid" aria-label="Cargando anuncios">
+      @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+      <div class="listing-skeleton" aria-hidden="true"></div>
       }
+    </div>
+    } @else if (publicationsError()) {
+    <div class="listing-empty" role="alert">
+      <span class="listing-empty__icon" aria-hidden="true">↻</span>
+      <h3>Los anuncios no están disponibles por ahora</h3>
+      <p>Hubo un problema al conectar con el servidor. Intenta de nuevo en un momento.</p>
+      <button type="button" (click)="setupCatalogStream()">Volver a cargar</button>
+    </div>
+    } @else if (publications().length) {
+    <div class="listing-grid">
+      @for (publication of publications(); track publication.id) {
+      <article class="listing-card" routerLink="/publications/{{ publication.id }}">
+        <div class="listing-card__image">
+          @if (publication.imageUrl) {
+          <img [src]="publication.imageUrl" [alt]="publication.title" loading="lazy" />
+          } @else {
+          <span class="image-mark" aria-hidden="true">{{ publication.categoryName.slice(0, 1) }}</span>
+          }
+          <span class="listing-card__category">{{ publication.categoryName }}</span>
+        </div>
+        <div class="listing-card__body">
+          <div class="listing-card__location" aria-label="Ubicación: {{ publication.municipalityName }}">
+            <span aria-hidden="true">⌖</span> {{ publication.municipalityName }}
+          </div>
+          <h3>{{ publication.title }}</h3>
+          <p class="listing-card__description">{{ publication.description }}</p>
+          <div class="listing-card__footer">
+            @if (publication.price !== null && publication.price !== undefined) {
+            <strong>{{ publication.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}</strong>
+            } @else {
+            <strong>A convenir</strong>
+            }
+            <span title="{{ publication.ownerName }}">por {{ publication.ownerName }}</span>
+          </div>
+        </div>
+      </article>
+      }
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages() > 1) {
+    <nav class="pagination" aria-label="Paginación de anuncios">
+      <button type="button" [disabled]="page() === 0" (click)="prevPage()" aria-label="Página anterior">
+        Anterior
+      </button>
+      <span aria-current="page">Página {{ page() + 1 }} de {{ totalPages() }}</span>
+      <button type="button" [disabled]="page() >= totalPages() - 1" (click)="nextPage()" aria-label="Página siguiente">
+        Siguiente
+      </button>
+    </nav>
+    }
     } @else {
-      <div class="listing-empty">
-        <span class="listing-empty__icon">⌕</span>
-        <h3>No encontramos resultados</h3>
-        <p>Prueba ajustando los filtros de búsqueda o categoría.</p>
-        <button type="button" (click)="clearFilters()">Limpiar filtros</button>
-      </div>
+    <div class="listing-empty">
+      <span class="listing-empty__icon" aria-hidden="true">⌕</span>
+      <h3>No encontramos resultados</h3>
+      <p>Prueba ajustando los términos de búsqueda, los filtros de municipio o la categoría.</p>
+      <button type="button" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
     }
   </section>
 
+  <!-- Community Local Banner -->
   @if (!isLoggedIn()) {
-    <section class="local-banner">
-      <div class="local-banner__mark">✳</div>
-      <div>
-        <span>La región crece cuando nos conectamos</span>
-        <h2>Lo que buscas puede estar más cerca de lo que crees.</h2>
-      </div>
-      <a routerLink="/register">Únete a la comunidad <span>↗</span></a>
-    </section>
+  <section class="local-banner" aria-label="Unirse a la comunidad">
+    <div class="local-banner__mark" aria-hidden="true">✳</div>
+    <div>
+      <span>La región crece cuando nos conectamos</span>
+      <h2>Lo que buscas puede estar más cerca de lo que crees.</h2>
+    </div>
+    <a routerLink="/register">Únete a la comunidad <span aria-hidden="true">↗</span></a>
+  </section>
   }
 </main>

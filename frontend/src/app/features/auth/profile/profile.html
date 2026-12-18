@@ -39,6 +39,16 @@
       </p>
 
       <p>
+        <strong>Teléfono:</strong>
+        {{ account.phone || 'No registrado' }}
+      </p>
+
+      <p>
+        <strong>WhatsApp:</strong>
+        {{ account.whatsapp || 'No registrado' }}
+      </p>
+
+      <p>
         <strong>Roles:</strong>
         {{ account.roles.join(', ') }}
       </p>
