@@ -11,7 +11,6 @@ import { AuthService } from './core/auth/services/auth.service';
   selector: 'app-root',
   imports: [RouterOutlet, Header],
   templateUrl: './app.html',
-  styleUrl: './app.scss',
 })
 export class App {
   private readonly authService = inject(AuthService);

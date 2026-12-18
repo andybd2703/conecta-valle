@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/services/auth.service';
+import { extractApiError } from '../../../core/http/api-error';
 
 @Component({
   selector: 'app-register',
@@ -65,8 +65,9 @@ export class Register {
         next: () => {
           void this.router.navigate(['/login']);
         },
-        error: (error: HttpErrorResponse) => {
-          this.error.set(error.error?.message ?? 'No fue posible completar el registro.');
+        error: (error: unknown) => {
+          const apiError = extractApiError(error);
+          this.error.set(apiError.message);
         },
       });
   }

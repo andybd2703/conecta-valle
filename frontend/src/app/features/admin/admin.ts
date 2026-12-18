@@ -10,6 +10,7 @@ import {
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-admin',
@@ -27,7 +28,7 @@ export class Admin {
   constructor() {
     afterNextRender(() => {
       this.http
-        .get<void>('/api/v1/admin/access', {
+        .get<void>(`${environment.apiUrl}/admin/access`, {
           transferCache: false,
         })
         .pipe(takeUntilDestroyed(this.destroyRef))

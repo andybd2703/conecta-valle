@@ -8,9 +8,11 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.net.URI;
 
 @RestController
@@ -23,15 +25,26 @@ public class PublicationController {
     @GetMapping
     public PublicationPage findAll(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String municipalityCode,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) String sort) {
 
-        return publicationService.findAllPublic(page, size);
+        CatalogCriteria criteria = CatalogCriteria.parse(
+                q, categoryId, municipalityCode, minPrice, maxPrice, sort);
+
+        return publicationService.findAllPublic(page, size, criteria, false);
     }
 
     @GetMapping("/{id}")
-    public PublicationResponse findById(@PathVariable Long id) {
+    public PublicationResponse findById(
+            Authentication authentication,
+            @PathVariable Long id) {
 
-        return publicationService.findPublicById(id);
+        return publicationService.findPublicById(id, isAuthenticated(authentication));
     }
 
     @GetMapping("/mine")
@@ -56,7 +69,7 @@ public class PublicationController {
     @PostMapping
     public ResponseEntity<PublicationResponse> create(
             Authentication authentication,
-            @Valid @RequestBody PublicationRequest request) {
+            @Valid @RequestBody CreatePublicationRequest request) {
 
         var publication = publicationService.create(
                 authentication.getName(), request);
@@ -71,7 +84,7 @@ public class PublicationController {
     public PublicationResponse update(
             Authentication authentication,
             @PathVariable Long id,
-            @Valid @RequestBody PublicationRequest request) {
+            @Valid @RequestBody UpdatePublicationRequest request) {
 
         return publicationService.update(
                 authentication.getName(), id, request);
@@ -96,5 +109,11 @@ public class PublicationController {
 
         publicationService.archive(
                 authentication.getName(), id, version);
+    }
+
+    private boolean isAuthenticated(Authentication authentication) {
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
     }
 }

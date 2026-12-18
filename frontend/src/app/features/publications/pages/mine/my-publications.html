@@ -1,0 +1,89 @@
+<div class="my-publications-container">
+  <div class="header-section">
+    <div>
+      <h1>Mis Publicaciones</h1>
+      <p class="subtitle">Gestiona tus anuncios, cambia su estado o edítalos.</p>
+    </div>
+    <a routerLink="/publications/new" class="btn-primary">+ Nueva publicación</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert-error">
+      {{ error() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="state-container">
+      <div class="spinner"></div>
+      <p>Cargando tus publicaciones...</p>
+    </div>
+  } @else {
+    @if (publications().length === 0) {
+      <div class="empty-state">
+        <p>Aún no tienes publicaciones registradas.</p>
+        <a routerLink="/publications/new" class="btn-primary">Crear mi primera publicación</a>
+      </div>
+    } @else {
+      <div class="publications-list">
+        @for (pub of publications(); track pub.id) {
+          <div class="publication-card">
+            <div class="card-main">
+              <div class="title-row">
+                <h3>
+                  <a [routerLink]="['/publications', pub.id]">{{ pub.title }}</a>
+                </h3>
+                <span class="status-badge" [class]="'status-' + pub.status.toLowerCase()">
+                  {{ getStatusLabel(pub.status) }}
+                </span>
+              </div>
+
+              <div class="meta-row">
+                <span class="category">{{ pub.categoryName }}</span>
+                <span class="municipality">{{ pub.municipalityName }}</span>
+                <span class="date">Creado: {{ pub.createdAt | date:'mediumDate' }}</span>
+              </div>
+
+              <div class="price-row">
+                @if (pub.price != null && pub.price > 0) {
+                  <span class="price">{{ pub.price | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+                } @else {
+                  <span class="price-negotiable">A convenir</span>
+                }
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <a [routerLink]="['/publications', pub.id, 'edit']" class="btn-secondary">Editar</a>
+
+              @if (pub.status === 'DRAFT') {
+                <button type="button" class="btn-action" (click)="changeStatus(pub, 'PUBLISHED')" [disabled]="actionBusy()">Publicar</button>
+              }
+              @if (pub.status === 'PUBLISHED') {
+                <button type="button" class="btn-action" (click)="changeStatus(pub, 'PAUSED')" [disabled]="actionBusy()">Pausar</button>
+                <button type="button" class="btn-action" (click)="changeStatus(pub, 'CLOSED')" [disabled]="actionBusy()">Cerrar</button>
+              }
+              @if (pub.status === 'PAUSED') {
+                <button type="button" class="btn-action" (click)="changeStatus(pub, 'PUBLISHED')" [disabled]="actionBusy()">Reanudar</button>
+              }
+              @if (pub.status === 'CLOSED') {
+                <button type="button" class="btn-action" (click)="changeStatus(pub, 'PUBLISHED')" [disabled]="actionBusy()">Republicar</button>
+              }
+              @if (pub.status !== 'ARCHIVED') {
+                <button type="button" class="btn-danger" (click)="archive(pub)" [disabled]="actionBusy()">Archivar</button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <div class="pagination">
+          <button type="button" class="btn-secondary" (click)="prevPage()" [disabled]="page() === 0">Anterior</button>
+          <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+          <button type="button" class="btn-secondary" (click)="nextPage()" [disabled]="page() >= totalPages() - 1">Siguiente</button>
+        </div>
+      }
+    }
+  }
+</div>

@@ -3,7 +3,7 @@ package com.conectavalle.backend.publication.dto;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
-public record PublicationRequest(
+public record UpdatePublicationRequest(
 
         @NotBlank
         @Size(min = 5, max = 150)
@@ -25,6 +25,7 @@ public record PublicationRequest(
         @Pattern(regexp = "^76[0-9]{3}$")
         String municipalityCode,
 
+        @NotNull
         @PositiveOrZero
         Long version
 ) {}
