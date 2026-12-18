@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/services/auth.service';
+import { extractApiError } from '../../../core/http/api-error';
 
 @Component({
   selector: 'app-profile',
@@ -49,12 +50,13 @@ export class Profile {
         finalize(() => this.loading.set(false)),
       )
       .subscribe({
-        error: (error: HttpErrorResponse) => {
-          if (error.status === 401) {
+        error: (error: unknown) => {
+          if (error instanceof HttpErrorResponse && error.status === 401) {
             this.authService.clearSession();
           }
 
-          this.error.set(error.error?.message ?? 'No fue posible cargar el perfil.');
+          const apiError = extractApiError(error);
+          this.error.set(apiError.message);
         },
       });
   }
@@ -76,8 +78,9 @@ export class Profile {
         next: () => {
           void this.router.navigate(['/login']);
         },
-        error: (error: HttpErrorResponse) => {
-          this.error.set(error.error?.message ?? 'No fue posible cerrar la sesión.');
+        error: (error: unknown) => {
+          const apiError = extractApiError(error);
+          this.error.set(apiError.message);
         },
       });
   }

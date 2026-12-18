@@ -70,7 +70,14 @@
               <div class="listing-card__location"><span>⌖</span> {{ publication.municipalityName }}</div>
               <h3>{{ publication.title }}</h3>
               <p class="listing-card__description">{{ publication.description }}</p>
-              <div class="listing-card__footer"><strong>{{ publication.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}</strong><span>por {{ publication.ownerName }}</span></div>
+              <div class="listing-card__footer">
+                @if (publication.price !== null) {
+                  <strong>{{ publication.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}</strong>
+                } @else {
+                  <strong>A convenir</strong>
+                }
+                <span>por {{ publication.ownerName }}</span>
+              </div>
             </div>
           </article>
         }

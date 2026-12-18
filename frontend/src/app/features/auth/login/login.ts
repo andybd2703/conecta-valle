@@ -2,13 +2,12 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { HttpErrorResponse } from '@angular/common/http';
-
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/services/auth.service';
+import { extractApiError } from '../../../core/http/api-error';
 import { Router, RouterLink } from '@angular/router';
 
 @Component({
@@ -62,8 +61,9 @@ export class Login {
           void this.router.navigate(['/profile']);
         },
 
-        error: (error: HttpErrorResponse) => {
-          this.error.set(error.error?.message ?? 'No fue posible iniciar sesión.');
+        error: (error: unknown) => {
+          const apiError = extractApiError(error);
+          this.error.set(apiError.message);
         },
       });
   }

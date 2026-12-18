@@ -1,13 +1,12 @@
-import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
-
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
 import {
-  defer,
   catchError,
-  firstValueFrom,
+  defer,
   finalize,
+  firstValueFrom,
   from,
   map,
   Observable,
@@ -18,6 +17,7 @@ import {
   throwError,
 } from 'rxjs';
 
+import { environment } from '../../../../environments/environment';
 import {
   AuthResponse,
   AuthSession,
@@ -34,7 +34,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
 
-  private readonly api = '/api/v1';
+  private readonly api = environment.apiUrl;
 
   private initialized = false;
 
@@ -167,7 +167,7 @@ export class AuthService {
     return this.waitForRefresh().pipe(
       switchMap(() => this.initializeCsrf()),
       switchMap(() => this.http.post<void>(`${this.api}/auth/logout`, null)),
-      tap(() => this.clearSession()),
+      finalize(() => this.clearSession()),
     );
   }
 
@@ -175,7 +175,7 @@ export class AuthService {
     return this.waitForRefresh().pipe(
       switchMap(() => this.initializeCsrf()),
       switchMap(() => this.http.post<void>(`${this.api}/auth/logout-all`, null)),
-      tap(() => this.clearSession()),
+      finalize(() => this.clearSession()),
     );
   }
 
