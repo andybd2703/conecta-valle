@@ -30,10 +30,6 @@ export class Login {
 
   protected readonly error = signal('');
 
-  protected readonly success = signal(false);
-
-  protected readonly session = this.authService.session;
-
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.maxLength(72)]],
@@ -47,7 +43,6 @@ export class Login {
 
     this.loading.set(true);
     this.error.set('');
-    this.success.set(false);
 
     this.authService
       .login(this.form.getRawValue())

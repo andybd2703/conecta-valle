@@ -18,6 +18,22 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
+    path: 'publications/new',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'publications/mine',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'publications/:id/edit',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'publications/:id',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: '**',
     renderMode: RenderMode.Prerender,
   },

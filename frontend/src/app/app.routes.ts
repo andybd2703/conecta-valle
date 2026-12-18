@@ -28,6 +28,25 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),
   },
   {
+    path: 'publications/new',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/publications/pages/form/publication-form').then((m) => m.PublicationForm),
+  },
+  {
+    path: 'publications/mine',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/publications/pages/mine/my-publications').then((m) => m.MyPublications),
+  },
+  {
+    path: 'publications/:id/edit',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/publications/pages/form/publication-form').then((m) => m.PublicationForm),
+  },
+  {
+    path: 'publications/:id',
+    loadComponent: () => import('./features/publications/pages/detail/publication-detail').then((m) => m.PublicationDetail),
+  },
+  {
     path: '**',
     redirectTo: '',
   },

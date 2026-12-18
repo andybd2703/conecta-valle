@@ -1,3 +1,5 @@
+@use '../../../../styles/tokens';
+
 :host {
   display: block;
 }
@@ -22,7 +24,7 @@
   }
 
   &__brand {
-    color: #15803d;
+    color: tokens.$color-primary;
     font-weight: 800;
   }
 
@@ -77,7 +79,7 @@
     padding: 14px;
     border: 0;
     border-radius: 8px;
-    background: #15803d;
+    background: tokens.$color-primary;
     color: #fff;
     font: inherit;
     font-weight: 600;

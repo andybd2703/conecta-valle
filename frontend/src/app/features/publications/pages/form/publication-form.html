@@ -1,0 +1,116 @@
+<div class="publication-form-container">
+  <div class="back-link-wrapper">
+    <a routerLink="/publications/mine" class="back-link">&larr; Volver a mis publicaciones</a>
+  </div>
+
+  <h1>{{ isEditMode() ? 'Editar Publicación' : 'Nueva Publicación' }}</h1>
+
+  @if (error()) {
+    <div class="alert-error">{{ error() }}</div>
+  }
+  @if (successMessage()) {
+    <div class="alert-success">{{ successMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="state-container">
+      <div class="spinner"></div>
+      <p>Cargando formulario...</p>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-card">
+      <div class="form-group">
+        <label for="title">Título *</label>
+        <input id="title" type="text" formControlName="title" placeholder="Ej. Bicicleta todoterreno en excelente estado" />
+        @if (form.get('title')?.touched && form.get('title')?.invalid) {
+          <small class="error-text">
+            @if (form.get('title')?.hasError('required')) { El título es obligatorio. }
+            @if (form.get('title')?.hasError('minlength')) { Mínimo 5 caracteres. }
+            @if (form.get('title')?.hasError('maxlength')) { Máximo 150 caracteres. }
+          </small>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="categoryId">Categoría *</label>
+          <select id="categoryId" formControlName="categoryId">
+            <option value="">Seleccione una categoría</option>
+            @for (cat of categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+          @if (form.get('categoryId')?.touched && form.get('categoryId')?.invalid) {
+            <small class="error-text">La categoría es obligatoria.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="municipalityCode">Municipio *</label>
+          <select id="municipalityCode" formControlName="municipalityCode">
+            <option value="">Seleccione un municipio</option>
+            @for (mun of municipalities(); track mun.code) {
+              <option [value]="mun.code">{{ mun.name }}</option>
+            }
+          </select>
+          @if (form.get('municipalityCode')?.touched && form.get('municipalityCode')?.invalid) {
+            <small class="error-text">El municipio es obligatorio.</small>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Precio (COP) - Opcional</label>
+        <input id="price" type="number" step="1" min="0" formControlName="price" placeholder="Dejar en blanco si es a convenir" />
+        @if (form.get('price')?.touched && form.get('price')?.invalid) {
+          <small class="error-text">El precio no puede ser negativo.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="description">Descripción *</label>
+        <textarea id="description" rows="5" formControlName="description" placeholder="Describe detalladamente tu producto o servicio..."></textarea>
+        @if (form.get('description')?.touched && form.get('description')?.invalid) {
+          <small class="error-text">
+            @if (form.get('description')?.hasError('required')) { La descripción es obligatoria. }
+            @if (form.get('description')?.hasError('minlength')) { Mínimo 10 caracteres. }
+            @if (form.get('description')?.hasError('maxlength')) { Máximo 5000 caracteres. }
+          </small>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          @if (saving()) { Guardando... } @else { {{ isEditMode() ? 'Guardar Cambios' : 'Crear y Continuar' }} }
+        </button>
+      </div>
+    </form>
+
+    @if (isEditMode() && publicationId()) {
+      <div class="images-section form-card">
+        <h3>Imágenes de la Publicación ({{ images().length }}/5)</h3>
+        <p class="subtitle">Sube hasta 5 imágenes (JPEG o PNG, máx. 5 MiB cada una).</p>
+
+        @if (imageError()) {
+          <div class="alert-error">{{ imageError() }}</div>
+        }
+
+        <div class="images-grid">
+          @for (img of images(); track img.id) {
+            <div class="image-thumbnail">
+              <img [src]="img.url" alt="Imagen de publicación" />
+              <button type="button" class="btn-delete-img" (click)="deleteImage(img.id)" [disabled]="uploadingImage()">×</button>
+            </div>
+          }
+
+          @if (images().length < 5) {
+            <label class="upload-box" [class.disabled]="uploadingImage()">
+              <input type="file" accept="image/jpeg,image/png" (change)="onFileSelected($event)" [disabled]="uploadingImage()" hidden />
+              <span>+ Subir imagen</span>
+            </label>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>
